@@ -53,7 +53,15 @@
     "issueDate": "Issue Date:",
     "feeDescription": "Fee Description",
     "vat": "VAT:",
-    "total": "Total:"
+    "total": "Total:",
+    "installmentSchedule": "Installment Schedule",
+    "installmentNumber": "Installment",
+    "dueDate": "Due Date",
+    "status": "Status",
+    "paid": "Paid",
+    "pending": "Pending",
+    "cancelled": "Cancelled",
+    "noInstallments": "No installments found for this invoice."
   },
   "receipt": {
     "documentTitle": "Receipt",

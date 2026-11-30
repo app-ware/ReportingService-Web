@@ -53,7 +53,15 @@
     "issueDate": "تاريخ الإصدار:",
     "feeDescription": "وصف الرسوم",
     "vat": "ضريبة القيمة المضافة:",
-    "total": "الإجمالي:"
+    "total": "الإجمالي:",
+    "installmentSchedule": "جدول الأقساط",
+    "installmentNumber": "القسط",
+    "dueDate": "تاريخ الاستحقاق",
+    "status": "الحالة",
+    "paid": "مدفوع",
+    "pending": "قيد الانتظار",
+    "cancelled": "ملغى",
+    "noInstallments": "لم يتم العثور على أقساط لهذه الفاتورة."
   },
   "receipt": {
     "documentTitle": "سند قبض",

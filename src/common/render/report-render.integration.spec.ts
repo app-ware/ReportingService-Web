@@ -167,6 +167,35 @@ describe('Report rendering (integration, real Chromium)', () => {
       });
     }
 
+    it.each(SUPPORTED_LOCALES)('renders invoice installments as a localized PDF in %s', async locale => {
+      const installmentSchedule = {
+        rows: [
+          { number: 1, dueDate: '07/01/2026', amount: '100.10', status: 'paid' },
+          { number: 2, dueDate: '08/01/2026', amount: '100.20', status: 'pending' },
+          { number: 3, dueDate: '09/01/2026', amount: '79.70', status: 'cancelled' },
+        ],
+        total: '280.00',
+      };
+      const payload = FIXTURES.invoice(locale, { invoice: { installmentSchedule } });
+      const buffer = await services.invoice.createPdfFromData(payload, 'cid-installment-schedule');
+      expect(isPdf(buffer)).toBe(true);
+      expect(buffer.length).toBeGreaterThan(2_000);
+
+      const markup = decodeEntities(await html('invoice', locale, payload));
+      const labels = localization.contextFor('invoice', locale).labels.report;
+      expect(markup).toContain(labels.installmentSchedule);
+      expect(markup).toContain('lang="' + locale + '"');
+      expect(markup).toContain('dir="' + (locale === 'ar' ? 'rtl' : 'ltr') + '"');
+      for (const row of installmentSchedule.rows) {
+        expect(markup).toContain(row.dueDate);
+        expect(markup).toContain(row.amount);
+        expect(markup).toContain(labels[row.status]);
+      }
+      expect(markup).toContain('280.00');
+      expect(markup).not.toContain(labels.feeDescription);
+      expect(markup).not.toMatch(/reports\.[a-z]+\.[a-zA-Z]+/);
+    });
+
     it.each(reportTypes)('sets lang and dir to rtl for Arabic (%s)', async (reportType) => {
       const markup = await html(reportType, 'ar');
 
