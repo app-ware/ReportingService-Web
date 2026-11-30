@@ -15,7 +15,7 @@ export class ReceiptReportsService {
    *
    * The receipt is the one report with two page geometries: centers configure A4 or A5 in
    * `Center_Printable_Report_Sizes`, and Nursery resolves that into `settings.reportSize`.
-   * The compact layout tightens margins and drops the footer banner allowance.
+   * The compact layout uses landscape A5 with tighter page margins.
    */
   async createPdfFromData(rawPayload: unknown, correlationId?: string): Promise<Buffer> {
     const validated = this.validator.validate<ReceiptReportTemplateData>('receipt', rawPayload);
@@ -30,14 +30,17 @@ export class ReceiptReportsService {
 
         return {
           format: isCompact ? 'A5' : 'A4',
+          // A5 is a half sheet printed landscape, as the legacy receipt was; portrait left
+          // half the page empty.
+          landscape: isCompact,
           margin: isCompact
             ? { top: '15px', right: '15px', left: '15px' }
             : { top: '25px', right: '25px', left: '25px' },
           footerTitle: context.labels.report.footerTitle ?? 'Receipt',
-          // A5 has no room for a banner footer, so it keeps the text footer and a tight margin.
-          includeFooter: isCompact ? false : data.settings?.includeFooter,
-          footerImageBase64: isCompact ? null : data.settings?.footerImageBase64,
-          defaultMarginBottom: isCompact ? '30px' : '40px',
+          // Old iCare puts the configurable footer below the signatures and has no
+          // generated date/title/page number strip.
+          textFooter: false,
+          marginBottom: isCompact ? '15px' : '25px',
         };
       },
     });

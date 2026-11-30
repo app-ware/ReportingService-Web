@@ -25,12 +25,14 @@ export class InvoiceReportsService {
       templatePath: 'invoice-report/invoice-report.hbs',
       validated,
       correlationId,
-      layout: (context, data) => ({
+      layout: (context) => ({
         format: 'A4',
         margin: { top: '25px', right: '25px', left: '25px' },
         footerTitle: context.labels.report.footerTitle ?? 'Invoice Report',
-        includeFooter: data.settings?.includeFooter,
-        footerImageBase64: data.settings?.footerImageBase64,
+        // The legacy accounting reports have their configured footer in the body; they
+        // do not print Chromium's date/title/page-number footer beneath it.
+        textFooter: false,
+        marginBottom: '25px',
       }),
     });
   }
