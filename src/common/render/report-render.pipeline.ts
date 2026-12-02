@@ -85,8 +85,8 @@ export class ReportRenderPipeline {
     const html = await this.templates.render(input.templatePath, {
       ...validated.data,
       // Rendering context, kept under distinct keys so it cannot collide with a payload
-      // field. `fontFaceCss` is the only value templates emit unescaped, and it is
-      // service-generated from bundled files — never payload data.
+      // field. `fontFaceCss` and `fontStack` are emitted unescaped for CSS, and both are
+      // service-generated rather than payload data.
       lang: context.locale,
       dir: context.dir,
       isRtl: context.isRtl,

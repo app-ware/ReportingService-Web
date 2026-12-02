@@ -43,13 +43,13 @@
 {{#if (eq this.level 3)}}
     {{#if this.children.length}}
     <tr class="level-3-header">
-        <td colspan="{{add @root.terms.length 1}}" style="background-color: {{@root.variants.subtitle2_background_color}}; color: {{@root.variants.subtitle2_text_color}}; padding-inline-start: 40px; font-style: italic;">
+        <td colspan="{{add @root.terms.length 1}}" style="background-color: {{@root.variants.subtitle2_background_color}}; color: {{@root.variants.subtitle2_text_color}}; padding-inline-start: 16px; font-style: italic;">
             {{this.title}}
         </td>
     </tr>
     {{else}}
     <tr class="level-3-item">
-        <td style="padding-inline-start: 40px;">{{this.title}}</td>
+        <td>{{this.title}}</td>
         {{#each this.values}}
             <td class="term-value">{{this.value}}</td>
         {{/each}}
@@ -60,7 +60,7 @@
 {{! Level 4 is always an item }}
 {{#if (eq this.level 4)}}
     <tr class="level-4-item">
-        <td style="padding-inline-start: 60px;">{{this.title}}</td>
+        <td style="padding-inline-start: 24px;">{{this.title}}</td>
         {{#each this.values}}
             <td class="term-value">{{this.value}}</td>
         {{/each}}
