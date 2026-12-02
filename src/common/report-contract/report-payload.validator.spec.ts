@@ -382,6 +382,46 @@ describe('ReportPayloadValidator', () => {
       expect(result.data.variants).not.toHaveProperty('injected_style');
       expect(result.data.variants.title_background_color).toBe('#123456');
     });
+
+    it('preserves center header fields and term title colors when supplied, while allowing missing center', () => {
+      const withoutCenter = validator.validate<Record<string, any>>('evaluation', evaluationPayload([]));
+      expect(withoutCenter.data.center).toBeUndefined();
+
+      const withCenter = validator.validate<Record<string, any>>('evaluation', {
+        ...evaluationPayload([]),
+        center: {
+          name: 'طريق النحل',
+          address: 'الشهباء الجديدة / شارع الريان',
+          landLine: '+963212672101',
+          logoBase64: PNG,
+        },
+        settings: {
+          useImages: false,
+          includeFooter: false,
+          headerImageBase64: null,
+          footerImageBase64: null,
+          showTermRange: true,
+        },
+        variants: {
+          title_background_color: '#ffffff',
+          title_text_color: '#7030a0',
+          term_title_background_color: '#7030a0',
+          term_title_text_color: '#ffffff',
+          show_term: true,
+          show_term_range: true,
+        },
+      });
+
+      expect(withCenter.data.center).toEqual({
+        name: 'طريق النحل',
+        address: 'الشهباء الجديدة / شارع الريان',
+        landLine: '+963212672101',
+        logoBase64: PNG,
+      });
+      expect(withCenter.data.settings.showTermRange).toBe(true);
+      expect(withCenter.data.variants.term_title_background_color).toBe('#7030a0');
+      expect(withCenter.data.variants.term_title_text_color).toBe('#ffffff');
+    });
   });
 
   describe('the pay slip', () => {

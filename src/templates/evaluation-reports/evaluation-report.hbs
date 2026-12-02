@@ -14,6 +14,32 @@
 
 {{> report-layout-styles}}
 
+        .center-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 12px;
+        }
+
+        .center-header img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .center-header .center-info h2 {
+            margin: 0 0 4px;
+            font-size: 16pt;
+            color: #111;
+        }
+
+        .center-header .center-info p {
+            margin: 2px 0;
+            font-size: 9.5pt;
+            color: #666;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -34,25 +60,76 @@
         }
 
         .student-info {
+            margin: 8px 0 12px;
+            font-size: 10.5pt;
+            color: #222;
+        }
+
+        .student-info-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 8px 16px;
-            background-color: #f9f9f9;
-            padding: 10px 15px;
-            border-radius: 10px;
-            border: 1px solid #ddd;
-            margin: 10px auto;
-            width: 90%;
-            font-size: 14px;
-            color: #333;
+            grid-template-columns: 1.4fr 1fr 1fr;
+            gap: 6px 16px;
+            align-items: start;
         }
 
-        .student-info p {
-            margin: 4px 0;
+        .student-info-col {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
         }
 
-        /* Term columns are graded values, centered in both directions. */
+        .student-info-col-end {
+            border-inline-start: 1px solid #999;
+            padding-inline-start: 12px;
+        }
+
+        .student-info-col-end:not(:has(.student-info-item)) {
+            border-inline-start: none;
+            padding-inline-start: 0;
+        }
+
+        .student-info-item {
+            display: flex;
+            gap: 8px;
+            align-items: baseline;
+            line-height: 1.4;
+        }
+
+        .student-info-item strong {
+            flex-shrink: 0;
+        }
+
+        .student-info-item .ltr-value {
+            direction: ltr;
+            unicode-bidi: isolate;
+        }
+
+        .student-info-teacher {
+            margin-top: 6px;
+            display: flex;
+            gap: 8px;
+            align-items: baseline;
+            line-height: 1.4;
+        }
+
+        .student-info-teacher strong {
+            flex-shrink: 0;
+        }
+
+        /* Term columns stay compact and shrink-wrapped on the trailing edge even on short item titles. */
         .term-value {
+            text-align: center;
+            width: 1%;
+            min-width: 75px;
+        }
+
+        tr.level-1 td.term-value {
+            white-space: nowrap;
+            padding: 6px 14px;
+        }
+
+        tr.level-2 td {
             text-align: center;
         }
 
@@ -97,49 +174,75 @@
 
     {{> report-banner}}
 
-    <h1 style="text-align: center;">{{labels.report.heading}}</h1>
+    {{#if center}}
+    <div class="center-header">
+        {{#if center.logoBase64}}
+        {{! See incident-report.hbs — static onerror, the second branding safety net. }}
+        <img src="{{center.logoBase64}}" alt="" onerror="this.style.display='none';" />
+        {{/if}}
+        <div class="center-info">
+            <h2>{{center.name}}</h2>
+            {{#if center.address}}
+            <p>{{center.address}}</p>
+            {{/if}}
+            {{#if center.landLine}}
+            <p>{{center.landLine}}</p>
+            {{/if}}
+        </div>
+    </div>
+    {{/if}}
+
     <div>
-        <hr>
         {{!
             Each label resolves to the center's own configured wording when it set any,
             and to the localized default otherwise — see EvaluationReportsService.
         }}
         <div class="student-info">
+            <div class="student-info-grid">
+                <div class="student-info-col">
+                    <div class="student-info-item">
+                        <strong>{{label variants.label_student_name labels.report.studentName}}</strong>
+                        <span>{{childInfo.name}}</span>
+                    </div>
+                    <div class="student-info-item">
+                        <strong>{{label variants.label_class labels.report.class}}</strong>
+                        <span>{{childInfo.class}}</span>
+                    </div>
+                </div>
 
-            <div>
-                <strong>{{label variants.label_student_name labels.report.studentName}}</strong>
-                <span>{{childInfo.name}}</span>
-            </div>
+                <div class="student-info-col">
+                    {{#if settings.showAge}}
+                    <div class="student-info-item">
+                        <strong>{{label variants.label_age labels.report.age}}</strong>
+                        <span>{{childInfo.age}}</span>
+                    </div>
+                    {{/if}}
+                    {{#if (eq settings.showTermRange false)}}{{else}}
+                    <div class="student-info-item">
+                        <strong>{{label variants.label_from labels.report.from}}</strong>
+                        <span class="ltr-value">{{childInfo.dateFrom}}</span>
+                    </div>
+                    {{/if}}
+                </div>
 
-            <div>
-                <strong>{{label variants.label_class labels.report.class}}</strong>
-                <span>{{childInfo.class}}</span>
+                <div class="student-info-col student-info-col-end">
+                    {{#if settings.showAttendance}}
+                    <div class="student-info-item">
+                        <strong>{{label variants.label_attendance labels.report.attendance}}</strong>
+                        <span class="ltr-value">{{childInfo.attendance}}</span>
+                    </div>
+                    {{/if}}
+                    {{#if (eq settings.showTermRange false)}}{{else}}
+                    <div class="student-info-item">
+                        <strong>{{label variants.label_to labels.report.to}}</strong>
+                        <span class="ltr-value">{{childInfo.dateTo}}</span>
+                    </div>
+                    {{/if}}
+                </div>
             </div>
-
-            {{#if settings.showAge}}
-            <div>
-                <strong>{{label variants.label_age labels.report.age}}</strong>
-                <span>{{childInfo.age}}</span>
-            </div>
-            {{/if}}
-
-            <div>
-                <span>
-                    <strong>{{label variants.label_from labels.report.from}}: </strong>{{childInfo.dateFrom}}
-                    &nbsp;|&nbsp;
-                    <strong>{{label variants.label_to labels.report.to}}: </strong>{{childInfo.dateTo}}
-                </span>
-            </div>
-
-            {{#if settings.showAttendance}}
-            <div>
-                <strong>{{label variants.label_attendance labels.report.attendance}}</strong>
-                <span>{{childInfo.attendance}}</span>
-            </div>
-            {{/if}}
 
             {{#if settings.showTeacher}}
-            <div>
+            <div class="student-info-teacher">
                 <strong>{{label variants.label_teacher labels.report.teacher}}</strong>
                 <span>{{childInfo.teacher}}</span>
             </div>

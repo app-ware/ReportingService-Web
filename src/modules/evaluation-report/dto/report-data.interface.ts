@@ -17,6 +17,8 @@ export interface EvaluationReportPrintingVariants {
   show_attendance?: boolean | null;
   show_age?: boolean | null;
   show_teacher?: boolean | null;
+  show_term?: boolean | null;
+  show_term_range?: boolean | null;
 
   label_student_name?: string | null;
   label_class?: string | null;
@@ -35,4 +37,6 @@ export interface EvaluationReportPrintingVariants {
   subtitle1_background_color?: string | null;
   subtitle2_text_color?: string | null;
   subtitle2_background_color?: string | null;
+  term_title_text_color?: string | null;
+  term_title_background_color?: string | null;
 }
