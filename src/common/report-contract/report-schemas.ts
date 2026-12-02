@@ -14,15 +14,14 @@ const SHORT_TEXT = 512;
 /** Free-text a nurse or teacher typed. */
 const LONG_TEXT = 8_000;
 
-const centerSpec = obj(
-  {
-    name: str({ required: true, maxLength: SHORT_TEXT }),
-    address: str({ nullable: true, maxLength: SHORT_TEXT }),
-    landLine: str({ nullable: true, maxLength: 64 }),
-    logoBase64: image({ nullable: true }),
-  },
-  { required: true },
-);
+const centerFields = {
+  name: str({ required: true, maxLength: SHORT_TEXT }),
+  address: str({ nullable: true, maxLength: SHORT_TEXT }),
+  landLine: str({ nullable: true, maxLength: 64 }),
+  logoBase64: image({ nullable: true }),
+};
+
+const centerSpec = obj(centerFields, { required: true });
 
 const bannerSettings = {
   useImages: bool({ required: true }),
@@ -224,6 +223,8 @@ const evaluationVariantsSpec: ObjectSpec = obj(
     subtitle1_text_color: str({ nullable: true, maxLength: 64 }),
     subtitle2_background_color: str({ nullable: true, maxLength: 64 }),
     subtitle2_text_color: str({ nullable: true, maxLength: 64 }),
+    term_title_background_color: str({ nullable: true, maxLength: 64 }),
+    term_title_text_color: str({ nullable: true, maxLength: 64 }),
     label_student_name: str({ nullable: true, maxLength: SHORT_TEXT }),
     label_class: str({ nullable: true, maxLength: SHORT_TEXT }),
     label_age: str({ nullable: true, maxLength: SHORT_TEXT }),
@@ -237,11 +238,16 @@ const evaluationVariantsSpec: ObjectSpec = obj(
     show_age: bool({ nullable: true }),
     show_attendance: bool({ nullable: true }),
     show_teacher: bool({ nullable: true }),
+    show_term: bool({ nullable: true }),
+    show_term_range: bool({ nullable: true }),
   },
   { nullable: true },
 );
 
 export const evaluationReportSchema: ObjectSpec = obj({
+  // Optional for version-1 compatibility with older Nursery deployments; when sent, the
+  // template renders the center logo, name, address and landline in the header.
+  center: obj(centerFields, { nullable: true }),
   childInfo: obj(
     {
       name: str({ required: true, maxLength: SHORT_TEXT }),
@@ -267,6 +273,7 @@ export const evaluationReportSchema: ObjectSpec = obj({
       showAge: bool({ nullable: true }),
       showAttendance: bool({ nullable: true }),
       showTeacher: bool({ nullable: true }),
+      showTermRange: bool({ nullable: true }),
     },
     { required: true },
   ),

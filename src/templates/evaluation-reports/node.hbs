@@ -13,18 +13,30 @@
         <td>{{this.title}}</td>
 
         {{#each @root.terms}}
-            <td class="term-value">{{this.title}}</td>
+            <td class="term-value" style="{{#if @root.variants.term_title_background_color}}background-color: {{@root.variants.term_title_background_color}};{{/if}}{{#if @root.variants.term_title_text_color}} color: {{@root.variants.term_title_text_color}};{{/if}}">{{this.title}}</td>
         {{/each}}
     </tr>
 {{/if}}
 
-{{! Level 2 is a category }}
+{{! Level 2 can be a category header or an item row }}
 {{#if (eq this.level 2)}}
+    {{#if this.children.length}}
     <tr class="level-2">
-        <td colspan="{{add @root.terms.length 1}}" style="background-color: {{@root.variants.subtitle1_background_color}}; color: {{@root.variants.subtitle1_text_color}}; padding-inline-start: 20px; font-weight: bold;">
+        <td style="background-color: {{@root.variants.subtitle1_background_color}}; color: {{@root.variants.subtitle1_text_color}}; font-weight: bold;">
             {{this.title}}
         </td>
+        {{#each @root.terms}}
+            <td class="term-value"></td>
+        {{/each}}
     </tr>
+    {{else}}
+    <tr class="level-2-item">
+        <td>{{this.title}}</td>
+        {{#each this.values}}
+            <td class="term-value">{{this.value}}</td>
+        {{/each}}
+    </tr>
+    {{/if}}
 {{/if}}
 
 {{! Level 3 can be a sub-category header or an item row }}

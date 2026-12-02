@@ -1,6 +1,7 @@
 import { EvaluationReportPrintingVariants } from './report-data.interface';
 
 export interface TemplateData {
+  center?: CenterInfo | null;
   childInfo: ChildInfo;
   settings: ReportSettings;
   variants?: EvaluationReportPrintingVariants | null;
@@ -8,6 +9,13 @@ export interface TemplateData {
   nodes: ReportNode[];
   legend?: LegendItem[] | null;
   globalRemark?: string | null;
+}
+
+export interface CenterInfo {
+  name: string;
+  address?: string | null;
+  landLine?: string | null;
+  logoBase64?: string | null;
 }
 
 export interface ChildInfo {
@@ -36,6 +44,7 @@ export interface ReportSettings {
   showAge?: boolean | null;
   showAttendance?: boolean | null;
   showTeacher?: boolean | null;
+  showTermRange?: boolean | null;
 }
 
 export interface TermHeader {

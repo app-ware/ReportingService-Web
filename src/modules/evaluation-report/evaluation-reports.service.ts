@@ -27,10 +27,10 @@ export class EvaluationReportsService {
       templatePath: 'evaluation-reports/evaluation-report.hbs',
       validated,
       correlationId,
-      layout: (context) => ({
+      layout: () => ({
         format: 'A4',
         margin: { top: '25px', right: '25px', left: '25px' },
-        footerTitle: context.labels.report.documentTitle ?? 'Evaluation Report',
+        footerTitle: '',
       }),
     });
   }
