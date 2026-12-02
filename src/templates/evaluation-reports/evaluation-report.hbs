@@ -172,9 +172,9 @@
 
 <div class="page-fill">
 
+    {{#if (and settings.useImages settings.headerImageBase64)}}
     {{> report-banner}}
-
-    {{#if center}}
+    {{else if center}}
     <div class="center-header">
         {{#if center.logoBase64}}
         {{! See incident-report.hbs — static onerror, the second branding safety net. }}

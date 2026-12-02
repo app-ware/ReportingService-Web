@@ -1054,22 +1054,41 @@ describe('Report rendering (integration, real Chromium)', () => {
       expect(markup).toContain('Classe :');
     });
 
-    it('renders the center header and omits the generic Evaluation Report heading even when center is null', async () => {
-      const withCenter = await html('evaluation', 'en');
-      expect(withCenter).toContain('class="center-header"');
-      expect(withCenter).toContain('Sunshine Nursery');
-      expect(withCenter).toContain('12 Palm Street, Cairo');
-      expect(withCenter).toContain('+20 2 1234 5678');
-      expect(withCenter).not.toContain('<h1 style="text-align: center;">Evaluation Report</h1>');
+    it('renders the custom banner when enabled, falls back to center header otherwise, and omits Evaluation Report heading', async () => {
+      const withCustomHeader = await html('evaluation', 'en');
+      expect(withCustomHeader).toContain('class="report-banner"');
+      expect(withCustomHeader).not.toContain('class="center-header"');
+      expect(withCustomHeader).not.toContain('<h1>');
+      expect(withCustomHeader).not.toContain('Evaluation Report</h1>');
 
-      const withoutCenter = await html(
+      const withoutImages = await html(
         'evaluation',
         'en',
-        FIXTURES.evaluation('en', { center: null }),
+        FIXTURES.evaluation('en', { settings: { useImages: false } }),
       );
-      expect(withoutCenter).not.toContain('class="center-header"');
-      expect(withoutCenter).not.toContain('<h1');
-      expect(withoutCenter).not.toContain('Evaluation Report</h1>');
+      expect(withoutImages).not.toContain('class="report-banner"');
+      expect(withoutImages).toContain('class="center-header"');
+      expect(withoutImages).toContain('Sunshine Nursery');
+      expect(withoutImages).toContain('12 Palm Street, Cairo');
+      expect(withoutImages).toContain('+20 2 1234 5678');
+
+      const withoutHeaderImage = await html(
+        'evaluation',
+        'en',
+        FIXTURES.evaluation('en', { settings: { useImages: true, headerImageBase64: null } }),
+      );
+      expect(withoutHeaderImage).not.toContain('class="report-banner"');
+      expect(withoutHeaderImage).toContain('class="center-header"');
+
+      const withoutEither = await html(
+        'evaluation',
+        'en',
+        FIXTURES.evaluation('en', { center: null, settings: { useImages: false } }),
+      );
+      expect(withoutEither).not.toContain('class="report-banner"');
+      expect(withoutEither).not.toContain('class="center-header"');
+      expect(withoutEither).not.toContain('<h1');
+      expect(withoutEither).not.toContain('Evaluation Report</h1>');
     });
 
     it('does not append duplicate colons to configured From/To labels and respects showTermRange', async () => {
