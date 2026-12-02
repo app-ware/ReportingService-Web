@@ -874,6 +874,45 @@ describe('Report rendering (integration, real Chromium)', () => {
         spy.mockRestore();
       }
     });
+
+    it('parses the body font stack without HTML-escaping CSS quotes so center name uses sans-serif', async () => {
+      const validated = validator.validate(
+        'evaluation',
+        FIXTURES.evaluation('ar', { settings: { useImages: false } }),
+      );
+      const context = localization.contextFor('evaluation', validated.locale);
+      const markup = await templates.render(TEMPLATE_PATHS.evaluation, {
+        ...(validated.data as object),
+        lang: context.locale,
+        dir: context.dir,
+        isRtl: context.isRtl,
+        labels: context.labels,
+        fontFaceCss: fonts.fontFaceCss(),
+        fontStack: fonts.fontStack(),
+      });
+
+      expect(markup).not.toContain('font-family: Arial, &quot;');
+
+      const browserContext = await browsers.newContext();
+      try {
+        const page = await browserContext.newPage();
+        await page.setViewportSize({
+          width: A4_CONTENT_WIDTH_PX,
+          height: 1123,
+        });
+        await page.setContent(markup, { waitUntil: 'load' });
+
+        const headingFont = await page.evaluate(() => {
+          const heading = document.querySelector('.center-header .center-info h2');
+          return heading ? getComputedStyle(heading).fontFamily : null;
+        });
+
+        expect(headingFont).not.toBeNull();
+        expect(headingFont).toContain('sans-serif');
+      } finally {
+        await browserContext.close();
+      }
+    });
   });
 
   /**
@@ -1129,6 +1168,7 @@ describe('Report rendering (integration, real Chromium)', () => {
       expect(markup).toContain('background-color: #7030a0; color: #ffffff;');
       expect(markup).toMatch(/tr\.level-2\s+td\s*\{\s*text-align:\s*center;/);
       expect(markup).not.toMatch(/<tr class="level-2">\s*<td[^>]*padding-inline-start/);
+      expect(markup).not.toMatch(/<tr class="level-3-item">\s*<td[^>]*padding-inline-start/);
     });
 
     it('renders level-2 leaf items as normal value rows instead of green category headers', async () => {
@@ -1218,22 +1258,25 @@ describe('Report rendering (integration, real Chromium)', () => {
     });
 
     it('inlines bundled fonts, or falls back to the system stack when none are bundled', async () => {
-      const markup = await html('incident', 'ar');
-      const families = fonts.loadedFamilies();
+      for (const reportType of reportTypes) {
+        const markup = await html(reportType, 'ar');
+        const families = fonts.loadedFamilies();
 
-      if (families.length > 0) {
-        // An approved font is bundled: it must be embedded, never referenced by URL.
-        expect(markup).toContain('@font-face');
-        expect(markup).toContain('data:font/');
-        expect(markup).not.toMatch(/src:\s*url\((?!data:)/);
-        expect(markup).toContain('"iCareReport"');
-      } else {
-        expect(markup).toContain('Arial');
-        expect(markup).not.toContain('@font-face');
+        if (families.length > 0) {
+          // An approved font is bundled: it must be embedded, never referenced by URL.
+          expect(markup).toContain('@font-face');
+          expect(markup).toContain('data:font/');
+          expect(markup).not.toMatch(/src:\s*url\((?!data:)/);
+          expect(markup).toContain('"iCareReport"');
+        } else {
+          expect(markup).toContain('Arial');
+          expect(markup).not.toContain('&quot;Helvetica Neue&quot;');
+          expect(markup).not.toContain('@font-face');
+        }
+        // Either way, nothing is fetched over the network.
+        expect(markup).not.toContain('fonts.googleapis.com');
+        expect(markup).not.toContain('fonts.gstatic.com');
       }
-      // Either way, nothing is fetched over the network.
-      expect(markup).not.toContain('fonts.googleapis.com');
-      expect(markup).not.toContain('fonts.gstatic.com');
     });
   });
 
