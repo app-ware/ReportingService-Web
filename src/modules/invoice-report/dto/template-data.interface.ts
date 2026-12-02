@@ -35,5 +35,15 @@ export interface InvoiceReportTemplateData {
     total: string;
     currencyCode: string;
     totalInWords: string;
+    /** Present only for the installment schedule PDF; an empty schedule stays distinct from a general invoice. */
+    installmentSchedule?: {
+      rows: Array<{
+        number: number;
+        dueDate: string;
+        amount: string;
+        status: 'paid' | 'pending' | 'cancelled';
+      }>;
+      total: string;
+    };
   };
 }

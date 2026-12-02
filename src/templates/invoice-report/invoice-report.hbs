@@ -90,6 +90,36 @@
         <div class="issue-date"><strong>{{labels.report.issueDate}}</strong> {{invoice.issueDate}}</div>
     </div>
 
+    {{#if invoice.installmentSchedule}}
+    <h2>{{labels.report.installmentSchedule}}</h2>
+    <table class="fee-table">
+        <thead>
+            <tr>
+                <th>{{labels.report.installmentNumber}}</th>
+                <th>{{labels.report.dueDate}}</th>
+                <th>{{labels.common.amount}} ({{invoice.currencyCode}})</th>
+                <th>{{labels.report.status}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#each invoice.installmentSchedule.rows}}
+            <tr>
+                <td>{{number}}</td>
+                <td>{{dueDate}}</td>
+                <td class="amount">{{amount}}</td>
+                <td>{{lookup @root.labels.report status}}</td>
+            </tr>
+            {{else}}
+            <tr><td colspan="4">{{labels.report.noInstallments}}</td></tr>
+            {{/each}}
+            <tr class="total-row">
+                <td colspan="2" class="label-cell"><strong>{{labels.report.total}}</strong></td>
+                <td class="amount"><strong>{{invoice.installmentSchedule.total}}</strong></td>
+                <td>{{invoice.currencyCode}}</td>
+            </tr>
+        </tbody>
+    </table>
+    {{else}}
     <table class="fee-table">
         <thead>
             <tr>
@@ -127,6 +157,7 @@
     </table>
 
     <p class="amount-words"><strong>{{invoice.totalInWords}}</strong></p>
+    {{/if}}
 
     <div class="page-fill-spacer"></div>
 

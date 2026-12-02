@@ -120,6 +120,15 @@ export const invoiceReportSchema: ObjectSpec = obj({
       total: str({ required: true, maxLength: 64 }),
       currencyCode: str({ required: true, maxLength: 16 }),
       totalInWords: str({ required: true, maxLength: 1_000 }),
+      installmentSchedule: obj({
+        rows: arr(obj({
+          number: num({ required: true, integer: true, min: 1 }),
+          dueDate: str({ required: true, maxLength: 64 }),
+          amount: str({ required: true, maxLength: 64 }),
+          status: str({ required: true, enum: ['paid', 'pending', 'cancelled'] }),
+        }), 2_000, { required: true }),
+        total: str({ required: true, maxLength: 64 }),
+      }),
     },
     { required: true },
   ),

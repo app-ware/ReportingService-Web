@@ -53,7 +53,15 @@
     "issueDate": "Date d'émission :",
     "feeDescription": "Description des frais",
     "vat": "TVA :",
-    "total": "Total :"
+    "total": "Total :",
+    "installmentSchedule": "Échéancier des versements",
+    "installmentNumber": "Versement",
+    "dueDate": "Date d’échéance",
+    "status": "Statut",
+    "paid": "Payé",
+    "pending": "En attente",
+    "cancelled": "Annulé",
+    "noInstallments": "Aucun versement trouvé pour cette facture."
   },
   "receipt": {
     "documentTitle": "Reçu",
