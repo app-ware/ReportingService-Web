@@ -207,6 +207,7 @@ export function evaluationFixture(locale: ReportLocale = 'en', overrides: Overri
 
   return merge({
     meta: meta(locale),
+    center: isArabic ? arabicCenter : center,
     childInfo: {
       name: isArabic ? 'يارا حسن محمد' : 'Yara Hassan Mohamed',
       class: 'KG1-A',
@@ -223,6 +224,7 @@ export function evaluationFixture(locale: ReportLocale = 'en', overrides: Overri
       showAge: true,
       showAttendance: true,
       showTeacher: true,
+      showTermRange: true,
     },
     variants: {
       title_background_color: '#1f4e79',
@@ -231,9 +233,12 @@ export function evaluationFixture(locale: ReportLocale = 'en', overrides: Overri
       subtitle1_text_color: '#1f4e79',
       subtitle2_background_color: '#f2f2f2',
       subtitle2_text_color: '#333333',
+      term_title_background_color: '#1f4e79',
+      term_title_text_color: '#ffffff',
       show_age: true,
       show_attendance: true,
       show_teacher: true,
+      show_term: true,
     },
     terms: [
       { title: isArabic ? 'الفصل الأول' : 'Term 1' },

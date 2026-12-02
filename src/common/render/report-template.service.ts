@@ -36,6 +36,9 @@ export class ReportTemplateService implements OnModuleInit {
 
   private registerHelpers(): void {
     this.handlebars.registerHelper('eq', (a: unknown, b: unknown) => a === b);
+    this.handlebars.registerHelper('and', (...args: unknown[]) =>
+      args.slice(0, -1).every(Boolean),
+    );
     this.handlebars.registerHelper('add', (a: number, b: number) => Number(a) + Number(b));
 
     /**

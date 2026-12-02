@@ -733,6 +733,188 @@ describe('Report rendering (integration, real Chromium)', () => {
     });
   });
 
+  describe('evaluation layout', () => {
+    const A4_CONTENT_WIDTH_PX = 794 - 50;
+
+    it('keeps term columns compact even when evaluation item titles are short', async () => {
+      const validated = validator.validate(
+        'evaluation',
+        FIXTURES.evaluation('en', {
+          terms: [{ title: 'Term 1' }],
+          nodes: [
+            {
+              id: 1,
+              title: 'English',
+              level: 1,
+              children: [
+                {
+                  id: 2,
+                  title: 'Alphabet',
+                  level: 2,
+                  values: [{ value: '1' }],
+                  children: [],
+                },
+                {
+                  id: 3,
+                  title: 'Shapes',
+                  level: 2,
+                  values: [{ value: '2' }],
+                  children: [],
+                },
+              ],
+            },
+          ],
+        }),
+      );
+      const context = localization.contextFor('evaluation', validated.locale);
+      const markup = await templates.render(TEMPLATE_PATHS.evaluation, {
+        ...(validated.data as object),
+        lang: context.locale,
+        dir: context.dir,
+        isRtl: context.isRtl,
+        labels: context.labels,
+        fontFaceCss: fonts.fontFaceCss(),
+        fontStack: fonts.fontStack(),
+      });
+
+      const browserContext = await browsers.newContext();
+      try {
+        const page = await browserContext.newPage();
+        await page.setViewportSize({
+          width: A4_CONTENT_WIDTH_PX,
+          height: 1123,
+        });
+        await page.setContent(markup, { waitUntil: 'load' });
+
+        const widths = await page.evaluate(() => {
+          const subjectCell = document.querySelector('tr.level-1 td:first-child');
+          const termCell = document.querySelector('tr.level-1 td.term-value');
+          if (!subjectCell || !termCell) {
+            return null;
+          }
+          return {
+            subjectWidth: subjectCell.getBoundingClientRect().width,
+            termWidth: termCell.getBoundingClientRect().width,
+          };
+        });
+
+        expect(widths).not.toBeNull();
+        expect(widths!.termWidth).toBeLessThan(150);
+        expect(widths!.subjectWidth).toBeGreaterThan(widths!.termWidth * 3);
+      } finally {
+        await browserContext.close();
+      }
+    });
+
+    it('ends level-2 category background at the start of the term column', async () => {
+      const validated = validator.validate(
+        'evaluation',
+        FIXTURES.evaluation('en', {
+          variants: {
+            subtitle1_background_color: '#9cf6cc',
+            subtitle1_text_color: '#111827',
+          },
+        }),
+      );
+      const context = localization.contextFor('evaluation', validated.locale);
+      const markup = await templates.render(TEMPLATE_PATHS.evaluation, {
+        ...(validated.data as object),
+        lang: context.locale,
+        dir: context.dir,
+        isRtl: context.isRtl,
+        labels: context.labels,
+        fontFaceCss: fonts.fontFaceCss(),
+        fontStack: fonts.fontStack(),
+      });
+
+      const browserContext = await browsers.newContext();
+      try {
+        const page = await browserContext.newPage();
+        await page.setViewportSize({
+          width: A4_CONTENT_WIDTH_PX,
+          height: 1123,
+        });
+        await page.setContent(markup, { waitUntil: 'load' });
+
+        const metrics = await page.evaluate(() => {
+          const titleCell = document.querySelector('tr.level-2 td:first-child');
+          const trailingTermCell = document.querySelector('tr.level-2 td.term-value');
+          const termHeaderCell = document.querySelector('tr.level-1 td.term-value');
+          if (!titleCell || !trailingTermCell || !termHeaderCell) {
+            return null;
+          }
+          return {
+            titleRight: titleCell.getBoundingClientRect().right,
+            termLeft: termHeaderCell.getBoundingClientRect().left,
+            titleBg: getComputedStyle(titleCell).backgroundColor,
+            trailingBg: getComputedStyle(trailingTermCell).backgroundColor,
+          };
+        });
+
+        expect(metrics).not.toBeNull();
+        expect(Math.abs(metrics!.titleRight - metrics!.termLeft)).toBeLessThanOrEqual(1);
+        expect(metrics!.titleBg).toBe('rgb(156, 246, 204)');
+        expect(metrics!.trailingBg).toBe('rgba(0, 0, 0, 0)');
+      } finally {
+        await browserContext.close();
+      }
+    });
+
+    it('omits the Evaluation Report title from the page footer', async () => {
+      const spy = jest
+        .spyOn(renderer, 'render')
+        .mockResolvedValue(Buffer.from('%PDF-1.4'));
+      try {
+        await services.evaluation.createPdfFromData(FIXTURES.evaluation('en'));
+        const request = spy.mock.calls[spy.mock.calls.length - 1][0];
+        expect(request.pdf.footerTemplate).not.toBeNull();
+        expect(request.pdf.footerTemplate).toContain('class="pageNumber"');
+        expect(request.pdf.footerTemplate).not.toContain('Evaluation Report');
+      } finally {
+        spy.mockRestore();
+      }
+    });
+
+    it('parses the body font stack without HTML-escaping CSS quotes so center name uses sans-serif', async () => {
+      const validated = validator.validate(
+        'evaluation',
+        FIXTURES.evaluation('ar', { settings: { useImages: false } }),
+      );
+      const context = localization.contextFor('evaluation', validated.locale);
+      const markup = await templates.render(TEMPLATE_PATHS.evaluation, {
+        ...(validated.data as object),
+        lang: context.locale,
+        dir: context.dir,
+        isRtl: context.isRtl,
+        labels: context.labels,
+        fontFaceCss: fonts.fontFaceCss(),
+        fontStack: fonts.fontStack(),
+      });
+
+      expect(markup).not.toContain('font-family: Arial, &quot;');
+
+      const browserContext = await browsers.newContext();
+      try {
+        const page = await browserContext.newPage();
+        await page.setViewportSize({
+          width: A4_CONTENT_WIDTH_PX,
+          height: 1123,
+        });
+        await page.setContent(markup, { waitUntil: 'load' });
+
+        const headingFont = await page.evaluate(() => {
+          const heading = document.querySelector('.center-header .center-info h2');
+          return heading ? getComputedStyle(heading).fontFamily : null;
+        });
+
+        expect(headingFont).not.toBeNull();
+        expect(headingFont).toContain('sans-serif');
+      } finally {
+        await browserContext.close();
+      }
+    });
+  });
+
   /**
    * These assert on the HTML the pipeline feeds Chromium. Text is not reliably extractable
    * from a PDF without a parser dependency, so label, direction and escaping behaviour is
@@ -911,6 +1093,123 @@ describe('Report rendering (integration, real Chromium)', () => {
       expect(markup).toContain('Classe :');
     });
 
+    it('renders the custom banner when enabled, falls back to center header otherwise, and omits Evaluation Report heading', async () => {
+      const withCustomHeader = await html('evaluation', 'en');
+      expect(withCustomHeader).toContain('class="report-banner"');
+      expect(withCustomHeader).not.toContain('class="center-header"');
+      expect(withCustomHeader).not.toContain('<h1>');
+      expect(withCustomHeader).not.toContain('Evaluation Report</h1>');
+
+      const withoutImages = await html(
+        'evaluation',
+        'en',
+        FIXTURES.evaluation('en', { settings: { useImages: false } }),
+      );
+      expect(withoutImages).not.toContain('class="report-banner"');
+      expect(withoutImages).toContain('class="center-header"');
+      expect(withoutImages).toContain('Sunshine Nursery');
+      expect(withoutImages).toContain('12 Palm Street, Cairo');
+      expect(withoutImages).toContain('+20 2 1234 5678');
+
+      const withoutHeaderImage = await html(
+        'evaluation',
+        'en',
+        FIXTURES.evaluation('en', { settings: { useImages: true, headerImageBase64: null } }),
+      );
+      expect(withoutHeaderImage).not.toContain('class="report-banner"');
+      expect(withoutHeaderImage).toContain('class="center-header"');
+
+      const withoutEither = await html(
+        'evaluation',
+        'en',
+        FIXTURES.evaluation('en', { center: null, settings: { useImages: false } }),
+      );
+      expect(withoutEither).not.toContain('class="report-banner"');
+      expect(withoutEither).not.toContain('class="center-header"');
+      expect(withoutEither).not.toContain('<h1');
+      expect(withoutEither).not.toContain('Evaluation Report</h1>');
+    });
+
+    it('does not append duplicate colons to configured From/To labels and respects showTermRange', async () => {
+      const withColons = await html(
+        'evaluation',
+        'en',
+        FIXTURES.evaluation('en', {
+          variants: { label_from: 'From:', label_to: 'To:' },
+        }),
+      );
+      expect(withColons).toContain('<strong>From:</strong>');
+      expect(withColons).toContain('<strong>To:</strong>');
+      expect(withColons).not.toContain('From::');
+      expect(withColons).not.toContain('To::');
+
+      const hiddenRange = await html(
+        'evaluation',
+        'en',
+        FIXTURES.evaluation('en', { settings: { showTermRange: false } }),
+      );
+      expect(hiddenRange).not.toContain('01/09/2025');
+      expect(hiddenRange).not.toContain('30/06/2026');
+    });
+
+    it('applies term title colors to term header cells and centers level-2 category titles', async () => {
+      const markup = await html(
+        'evaluation',
+        'en',
+        FIXTURES.evaluation('en', {
+          variants: {
+            title_background_color: '#ffffff',
+            title_text_color: '#7030a0',
+            term_title_background_color: '#7030a0',
+            term_title_text_color: '#ffffff',
+          },
+        }),
+      );
+      expect(markup).toContain('background-color: #7030a0; color: #ffffff;');
+      expect(markup).toMatch(/tr\.level-2\s+td\s*\{\s*text-align:\s*center;/);
+      expect(markup).not.toMatch(/<tr class="level-2">\s*<td[^>]*padding-inline-start/);
+      expect(markup).not.toMatch(/<tr class="level-3-item">\s*<td[^>]*padding-inline-start/);
+    });
+
+    it('renders level-2 leaf items as normal value rows instead of green category headers', async () => {
+      const markup = await html(
+        'evaluation',
+        'en',
+        FIXTURES.evaluation('en', {
+          terms: [{ title: 'Term 1' }],
+          nodes: [
+            {
+              id: 1,
+              title: 'English',
+              level: 1,
+              children: [
+                {
+                  id: 2,
+                  title: 'Alphabet',
+                  level: 2,
+                  values: [{ value: '1' }],
+                  children: [],
+                },
+                {
+                  id: 3,
+                  title: 'Reading',
+                  level: 2,
+                  values: [{ value: null }],
+                  children: [],
+                },
+              ],
+            },
+          ],
+        }),
+      );
+
+      expect(markup).toContain('<tr class="level-2-item">');
+      expect(markup).toContain('<td>Alphabet</td>');
+      expect(markup).toContain('<td class="term-value">1</td>');
+      expect(markup).toContain('<td class="term-value"></td>');
+      expect(markup).not.toContain('<tr class="level-2">');
+    });
+
     describe('escaping', () => {
       it('escapes markup arriving in report text rather than rendering it', async () => {
         const payload = incidentFixture('en', {
@@ -959,22 +1258,25 @@ describe('Report rendering (integration, real Chromium)', () => {
     });
 
     it('inlines bundled fonts, or falls back to the system stack when none are bundled', async () => {
-      const markup = await html('incident', 'ar');
-      const families = fonts.loadedFamilies();
+      for (const reportType of reportTypes) {
+        const markup = await html(reportType, 'ar');
+        const families = fonts.loadedFamilies();
 
-      if (families.length > 0) {
-        // An approved font is bundled: it must be embedded, never referenced by URL.
-        expect(markup).toContain('@font-face');
-        expect(markup).toContain('data:font/');
-        expect(markup).not.toMatch(/src:\s*url\((?!data:)/);
-        expect(markup).toContain('"iCareReport"');
-      } else {
-        expect(markup).toContain('Arial');
-        expect(markup).not.toContain('@font-face');
+        if (families.length > 0) {
+          // An approved font is bundled: it must be embedded, never referenced by URL.
+          expect(markup).toContain('@font-face');
+          expect(markup).toContain('data:font/');
+          expect(markup).not.toMatch(/src:\s*url\((?!data:)/);
+          expect(markup).toContain('"iCareReport"');
+        } else {
+          expect(markup).toContain('Arial');
+          expect(markup).not.toContain('&quot;Helvetica Neue&quot;');
+          expect(markup).not.toContain('@font-face');
+        }
+        // Either way, nothing is fetched over the network.
+        expect(markup).not.toContain('fonts.googleapis.com');
+        expect(markup).not.toContain('fonts.gstatic.com');
       }
-      // Either way, nothing is fetched over the network.
-      expect(markup).not.toContain('fonts.googleapis.com');
-      expect(markup).not.toContain('fonts.gstatic.com');
     });
   });
 
