@@ -564,6 +564,7 @@ describe('Report rendering (integration, real Chromium)', () => {
 
     it('renders long invoices with the closing block following the fee table', async () => {
       const data = payload('invoice', {
+        headerImageBase64: null,
         footerMessage: 'Custom closing',
         signatures: [{ slot: 1, visible: true, note: 'Parent' }],
       }) as any;
@@ -973,6 +974,48 @@ describe('Report rendering (integration, real Chromium)', () => {
       expect(markup).toContain('Student Name:');
       expect(markup).toContain('Actions Taken:');
       expect(markup).toContain('Manager Signature');
+    });
+
+    it('uses only the custom banner for an invoice with an enabled header image', async () => {
+      const markup = await html('invoice', 'en');
+      expect(markup).toContain('class="report-banner"');
+      expect(markup).not.toContain('class="center-header"');
+      expect(markup).not.toContain('Sunshine Nursery');
+    });
+
+    it.each([
+      ['en', 'Phone', { useImages: false }],
+      ['fr', 'Téléphone', { headerImageBase64: null }],
+      ['ar', 'هاتف', { useImages: false, headerImageBase64: null }],
+    ] as const)(
+      'shows the localized invoice center header without a banner in %s',
+      async (locale, phoneLabel, settings) => {
+        const fixture = FIXTURES.invoice(locale, {
+          settings: { ...settings, footerImageBase64: null },
+        });
+        const markup = decodeEntities(await html('invoice', locale, fixture));
+
+        expect(markup).not.toContain('class="report-banner"');
+        expect(markup).toContain('class="center-header"');
+        expect(markup).toContain(`src="${fixture.center.logoBase64}"`);
+        expect(markup).toContain(fixture.center.name);
+        expect(markup).toContain(fixture.center.address);
+        expect(markup).toContain(phoneLabel);
+        expect(markup).toContain(fixture.center.landLine);
+        const pdf = await services.invoice.createPdfFromData(fixture);
+        expect(pageCount(pdf)).toBe(1);
+      },
+    );
+
+    it('prints the invoice center name alone when the logo and contact fields are missing', async () => {
+      const fixture = FIXTURES.invoice('en', {
+        settings: { useImages: false, footerImageBase64: null },
+        center: { logoBase64: null, address: null, landLine: null },
+      });
+      const markup = await html('invoice', 'en', fixture);
+      expect(markup).toContain('Sunshine Nursery');
+      expect(markup).not.toContain('<img');
+      expect(markup).not.toContain('Phone:');
     });
 
     it('prints French labels', async () => {
