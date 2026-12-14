@@ -14,6 +14,31 @@
 
 {{> report-layout-styles}}
 
+        .center-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+            break-inside: avoid;
+            overflow-wrap: anywhere;
+        }
+
+        .center-header img {
+            width: 120px;
+            height: 120px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .center-header h2 {
+            margin: 0 0 12px;
+            font-size: 16pt;
+        }
+
+        .center-header p {
+            margin: 6px 0 0;
+        }
+
         .info-block {
             display: grid;
             grid-template-columns: 1fr 1fr 1fr;
@@ -76,7 +101,24 @@
 
 <div class="page-fill">
 
+    {{#if (and settings.useImages settings.headerImageBase64)}}
     {{> report-banner}}
+    {{else}}
+    <div class="center-header">
+        {{#if center.logoBase64}}
+        <img src="{{center.logoBase64}}" alt="" onerror="this.style.display='none';" />
+        {{/if}}
+        <div class="center-info">
+            <h2>{{center.name}}</h2>
+            {{#if center.address}}
+            <p>{{center.address}}</p>
+            {{/if}}
+            {{#if center.landLine}}
+            <p>{{labels.common.phone}}: <bdi dir="ltr">{{center.landLine}}</bdi></p>
+            {{/if}}
+        </div>
+    </div>
+    {{/if}}
 
     <div class="info-block">
         <div><strong>{{labels.report.invoiceNumber}}</strong> {{invoice.invoiceNumber}}</div>
