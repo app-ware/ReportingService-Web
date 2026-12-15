@@ -101,5 +101,32 @@
     "statusPaid": "مدفوع",
     "statusPending": "قيد الانتظار",
     "statusCancelled": "ملغى"
+  },
+  "installmentSchedule": {
+    "documentTitle": "جدول الأقساط",
+    "footerTitle": "جدول الأقساط",
+    "title": "جدول أقساط الرسوم الدراسية",
+    "invoiceNumber": "رقم الفاتورة:",
+    "date": "التاريخ:",
+    "parent": "ولي الأمر:",
+    "academicYear": "العام الدراسي:",
+    "studentId": "رقم الطالب:",
+    "student": "الطالب:",
+    "class": "الصف:",
+    "invoice": "الفاتورة:",
+    "dueDate": "تاريخ الاستحقاق",
+    "amount": "المبلغ",
+    "paymentDate": "تاريخ الدفع",
+    "paidAmount": "المبلغ المدفوع",
+    "paymentType": "طريقة الدفع",
+    "receiptNumber": "رقم السند",
+    "notes": "ملاحظات",
+    "cancelled": "ملغى",
+    "totalPayable": "إجمالي المستحق:",
+    "totalPaid": "إجمالي المدفوع:",
+    "balanceBeforeCancellation": "الرصيد قبل الإلغاء:",
+    "cancelledInstallments": "الأقساط الملغاة:",
+    "balance": "الرصيد المتبقي:",
+    "signature": "التوقيع"
   }
 }
