@@ -101,5 +101,32 @@
     "statusPaid": "Payé",
     "statusPending": "En attente",
     "statusCancelled": "Annulé"
+  },
+  "installmentSchedule": {
+    "documentTitle": "Échéancier",
+    "footerTitle": "Échéancier",
+    "title": "Échéancier des frais de scolarité",
+    "invoiceNumber": "Facture n° :",
+    "date": "Date :",
+    "parent": "Parent :",
+    "academicYear": "Année scolaire :",
+    "studentId": "Identifiant de l'élève :",
+    "student": "Élève :",
+    "class": "Classe :",
+    "invoice": "Facture :",
+    "dueDate": "Date d'échéance",
+    "amount": "Montant",
+    "paymentDate": "Date de paiement",
+    "paidAmount": "Montant payé",
+    "paymentType": "Mode de paiement",
+    "receiptNumber": "Reçu n°",
+    "notes": "Remarques",
+    "cancelled": "Annulé",
+    "totalPayable": "Total à payer :",
+    "totalPaid": "Total payé :",
+    "balanceBeforeCancellation": "Solde avant annulation :",
+    "cancelledInstallments": "Échéances annulées :",
+    "balance": "Solde restant :",
+    "signature": "Signature"
   }
 }

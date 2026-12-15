@@ -283,6 +283,37 @@ export function installmentFixture(locale: ReportLocale = 'en', overrides: Overr
   }, overrides);
 }
 
+export function installmentScheduleFixture(locale: ReportLocale = 'en', overrides: Overrides = {}) {
+  const isArabic = locale === 'ar';
+
+  return merge({
+    meta: meta(locale),
+    center: isArabic ? { ...arabicCenter } : { ...center },
+    settings: { ...bannerSettings },
+    schedule: {
+      invoiceNumber: 441,
+      invoiceTitle: isArabic ? 'رسوم الفصل الأول' : 'Term 1 Tuition',
+      printDate: '15/12/2026',
+      parentName: isArabic ? 'حسن محمد علي' : 'Hassan Mohamed Ali',
+      studentName: isArabic ? 'يارا حسن محمد' : 'Yara Hassan Mohamed',
+      studentId: 21260,
+      className: 'KG1-A',
+      academicYearTitle: '2026-2027',
+      currencyCode: 'USD',
+      rows: [
+        { dueDate: '15/12/2026', amount: '275.00', paymentDate: '15/12/2026', paidAmount: '200.00', paymentType: 'Cash', receiptNumber: '296', notes: 'First part', status: 'paid' },
+        { dueDate: '15/12/2026', amount: null, paymentDate: '20/12/2026', paidAmount: '75.00', paymentType: 'Cheque', receiptNumber: '301', notes: null, status: 'paid' },
+        { dueDate: '15/01/2027', amount: '412.00', paymentDate: null, paidAmount: '0.00', paymentType: null, receiptNumber: null, notes: null, status: 'pending' },
+        { dueDate: '15/02/2027', amount: '413.00', paymentDate: null, paidAmount: '0.00', paymentType: null, receiptNumber: null, notes: null, status: 'cancelled' },
+      ],
+      totalPayable: '1,100.00',
+      totalPaid: '275.00',
+      cancellation: { balanceBeforeCancellation: '825.00', cancelledAmount: '413.00' },
+      balance: '412.00',
+    },
+  }, overrides);
+}
+
 export const FIXTURES = {
   evaluation: evaluationFixture,
   incident: incidentFixture,
@@ -290,4 +321,5 @@ export const FIXTURES = {
   receipt: receiptFixture,
   payslip: paySlipFixture,
   installment: installmentFixture,
+  installmentSchedule: installmentScheduleFixture,
 } as const;
