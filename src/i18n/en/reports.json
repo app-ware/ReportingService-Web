@@ -101,5 +101,32 @@
     "statusPaid": "Paid",
     "statusPending": "Pending",
     "statusCancelled": "Cancelled"
+  },
+  "installmentSchedule": {
+    "documentTitle": "Installments Schedule",
+    "footerTitle": "Installments Schedule",
+    "title": "Tuition Fees Installments Schedule",
+    "invoiceNumber": "Invoice No:",
+    "date": "Date:",
+    "parent": "Parent :",
+    "academicYear": "Academic Year :",
+    "studentId": "Student ID:",
+    "student": "Student :",
+    "class": "Class :",
+    "invoice": "Invoice :",
+    "dueDate": "Due Date",
+    "amount": "Amount",
+    "paymentDate": "Payment Date",
+    "paidAmount": "Paid Amount",
+    "paymentType": "Payment Type",
+    "receiptNumber": "Receipt No",
+    "notes": "Notes",
+    "cancelled": "Cancelled",
+    "totalPayable": "Total Payable:",
+    "totalPaid": "Total Paid:",
+    "balanceBeforeCancellation": "Balance Before Cancellation:",
+    "cancelledInstallments": "Cancelled Installments:",
+    "balance": "Balance Amount:",
+    "signature": "Signature"
   }
 }

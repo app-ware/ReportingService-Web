@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="{{lang}}" dir="{{dir}}">
+
+<head>
+    <meta charset="UTF-8">
+    <title>{{labels.report.documentTitle}} - {{schedule.studentName}}</title>
+    <style>
+        {{{fontFaceCss}}}
+
+        body {
+            font-family: {{{fontStack}}};
+            font-size: 10pt;
+        }
+
+{{> report-layout-styles}}
+
+        .center-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+            break-inside: avoid;
+            overflow-wrap: anywhere;
+        }
+
+        .center-header img {
+            width: 120px;
+            height: 120px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .center-header h2 {
+            margin: 0 0 12px;
+            font-size: 16pt;
+        }
+
+        .center-header p {
+            margin: 6px 0 0;
+        }
+
+        /* Legacy (images off): "Invoice No" | title | "Date", above a rule. */
+        .title-row {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: baseline;
+            gap: 12px;
+            padding-bottom: 6px;
+        }
+
+        .title-row h1 {
+            margin: 0;
+            font-size: 13pt;
+            text-align: center;
+        }
+
+        .title-row .print-date {
+            text-align: end;
+        }
+
+        .header-rule {
+            border: 0;
+            border-top: 2px solid #000;
+            margin: 0 0 14px;
+        }
+
+        .info-block {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px 16px;
+            margin-bottom: 18px;
+        }
+
+        .info-block .full {
+            grid-column: 1 / -1;
+        }
+
+        table.schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            page-break-inside: auto;
+        }
+
+        table.schedule-table thead {
+            display: table-header-group;
+        }
+
+        table.schedule-table tr {
+            page-break-inside: avoid;
+            page-break-after: auto;
+        }
+
+        table.schedule-table th,
+        table.schedule-table td {
+            border: 1px solid #000;
+            padding: 6px 8px;
+            text-align: start;
+            word-wrap: break-word;
+        }
+
+        table.schedule-table th {
+            text-align: center;
+            font-size: 9pt;
+        }
+
+        /* See invoice-report.hbs: an amount keeps LTR ordering so bidi cannot rearrange it. */
+        .amount {
+            direction: ltr;
+            unicode-bidi: embed;
+            white-space: nowrap;
+        }
+
+        table.schedule-table td.amount {
+            text-align: end;
+        }
+
+        table.schedule-table td.center {
+            text-align: center;
+        }
+
+        /* A cancelled installment stays listed, greyed, with "Cancelled" in its notes. */
+        table.schedule-table tr.cancelled td {
+            color: #8a8a8a;
+        }
+
+        table.schedule-table tr.cancelled .row-mark {
+            font-weight: bold;
+        }
+
+        .totals {
+            margin: 12px 0 0 auto;
+            border-collapse: collapse;
+            break-inside: avoid;
+        }
+
+        .totals td {
+            padding: 4px 8px;
+        }
+
+        .totals td.label-cell {
+            text-align: end;
+            font-weight: bold;
+        }
+
+        .totals td.amount {
+            text-align: end;
+            min-width: 90px;
+        }
+
+        .totals tr.balance td {
+            border-top: 1px solid #000;
+        }
+
+        .signature {
+            margin: 0 0 24px;
+            text-align: end;
+            padding-inline-end: 140px;
+            font-size: 13pt;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page-fill">
+
+    {{#if (and settings.useImages settings.headerImageBase64)}}
+    {{> report-banner}}
+    <hr class="header-rule" />
+
+    <div class="info-block">
+        <div><strong>{{labels.report.invoiceNumber}}</strong> {{schedule.invoiceNumber}}</div>
+        <div><strong>{{labels.report.parent}}</strong> {{schedule.parentName}}</div>
+        <div><strong>{{labels.report.academicYear}}</strong> {{schedule.academicYearTitle}}</div>
+
+        <div><strong>{{labels.report.studentId}}</strong> {{schedule.studentId}}</div>
+        <div><strong>{{labels.report.student}}</strong> {{schedule.studentName}}</div>
+        <div><strong>{{labels.report.class}}</strong> {{schedule.className}}</div>
+
+        <div class="full"><strong>{{labels.report.invoice}}</strong> {{schedule.invoiceTitle}}</div>
+    </div>
+    {{else}}
+    <div class="center-header">
+        {{#if center.logoBase64}}
+        <img src="{{center.logoBase64}}" alt="" onerror="this.style.display='none';" />
+        {{/if}}
+        <div class="center-info">
+            <h2>{{center.name}}</h2>
+            {{#if center.address}}
+            <p>{{center.address}}</p>
+            {{/if}}
+            {{#if center.landLine}}
+            <p>{{labels.common.phone}}: <bdi dir="ltr">{{center.landLine}}</bdi></p>
+            {{/if}}
+        </div>
+    </div>
+
+    <div class="title-row">
+        <div><strong>{{labels.report.invoiceNumber}}</strong> {{schedule.invoiceNumber}}</div>
+        <h1>{{labels.report.title}}</h1>
+        <div class="print-date"><strong>{{labels.report.date}}</strong> <span class="amount">{{schedule.printDate}}</span></div>
+    </div>
+    <hr class="header-rule" />
+
+    <div class="info-block">
+        <div><strong>{{labels.report.parent}}</strong> {{schedule.parentName}}</div>
+        <div></div>
+        <div><strong>{{labels.report.academicYear}}</strong> {{schedule.academicYearTitle}}</div>
+
+        <div><strong>{{labels.report.studentId}}</strong> {{schedule.studentId}}</div>
+        <div><strong>{{labels.report.student}}</strong> {{schedule.studentName}}</div>
+        <div><strong>{{labels.report.class}}</strong> {{schedule.className}}</div>
+
+        <div class="full"><strong>{{labels.report.invoice}}</strong> {{schedule.invoiceTitle}}</div>
+    </div>
+    {{/if}}
+
+    <table class="schedule-table">
+        <thead>
+            <tr>
+                <th>{{labels.report.dueDate}}</th>
+                <th>{{labels.report.amount}}</th>
+                <th>{{labels.report.paymentDate}}</th>
+                <th>{{labels.report.paidAmount}}</th>
+                <th>{{labels.report.paymentType}}</th>
+                <th>{{labels.report.receiptNumber}}</th>
+                <th>{{labels.report.notes}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#each schedule.rows}}
+            <tr{{#if (eq this.status 'cancelled')}} class="cancelled"{{/if}}>
+                <td class="center"><span class="amount">{{this.dueDate}}</span></td>
+                <td class="amount">{{this.amount}}</td>
+                <td class="center"><span class="amount">{{this.paymentDate}}</span></td>
+                <td class="amount">{{this.paidAmount}}</td>
+                <td class="center">{{this.paymentType}}</td>
+                <td class="center">{{this.receiptNumber}}</td>
+                <td>{{#if (eq this.status 'cancelled')}}<span class="row-mark">{{@root.labels.report.cancelled}}</span>{{#if this.notes}} - {{/if}}{{/if}}{{this.notes}}</td>
+            </tr>
+            {{/each}}
+        </tbody>
+    </table>
+
+    <table class="totals">
+        <tr>
+            <td class="label-cell">{{labels.report.totalPayable}}</td>
+            <td class="amount">{{schedule.totalPayable}}</td>
+        </tr>
+        <tr>
+            <td class="label-cell">{{labels.report.totalPaid}}</td>
+            <td class="amount">{{schedule.totalPaid}}</td>
+        </tr>
+        {{#if schedule.cancellation}}
+        <tr>
+            <td class="label-cell">{{labels.report.balanceBeforeCancellation}}</td>
+            <td class="amount">{{schedule.cancellation.balanceBeforeCancellation}}</td>
+        </tr>
+        <tr>
+            <td class="label-cell">{{labels.report.cancelledInstallments}}</td>
+            <td class="amount">({{schedule.cancellation.cancelledAmount}})</td>
+        </tr>
+        {{/if}}
+        <tr class="balance">
+            <td class="label-cell">{{labels.report.balance}}</td>
+            <td class="amount">{{schedule.balance}}</td>
+        </tr>
+    </table>
+
+    <div class="page-fill-spacer"></div>
+
+    {{! Legacy: the plain layout ends with a "Signature" caption, the banner layout with the footer image. }}
+    {{#if (and settings.useImages settings.headerImageBase64)}}
+    {{> report-footer-banner}}
+    {{else}}
+    <p class="signature">{{labels.report.signature}}</p>
+    {{/if}}
+
+</div>
+
+</body>
+
+</html>

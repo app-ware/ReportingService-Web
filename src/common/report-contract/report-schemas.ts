@@ -327,13 +327,65 @@ export const installmentReportSchema: ObjectSpec = obj({
   ),
 });
 
+// ---------------------------------------------------------------------------
+// Installment schedule (every installment of one invoice)
+// ---------------------------------------------------------------------------
+
+/**
+ * Legacy `InstallmentsReport.rpt` / `InstallmentsReportCustomized.rpt`: one row per payment of
+ * each installment (an unpaid installment is one row), then the totals. Nursery computes every
+ * amount; `cancellation` is present only when the invoice has cancelled installments.
+ */
+const scheduleRowSpec = obj({
+  dueDate: str({ required: true, maxLength: 64 }),
+  /** Null on the second and later payment rows of the same installment. */
+  amount: str({ nullable: true, maxLength: 64 }),
+  paymentDate: str({ nullable: true, maxLength: 64 }),
+  paidAmount: str({ required: true, maxLength: 64 }),
+  paymentType: str({ nullable: true, maxLength: SHORT_TEXT }),
+  receiptNumber: str({ nullable: true, maxLength: 64 }),
+  notes: str({ nullable: true, maxLength: LONG_TEXT }),
+  status: str({ required: true, enum: ['paid', 'pending', 'cancelled'] }),
+});
+
+export const installmentScheduleReportSchema: ObjectSpec = obj({
+  center: centerSpec,
+  settings: obj(bannerSettings, { required: true }),
+  schedule: obj(
+    {
+      invoiceNumber: num({ nullable: true, integer: true, min: 0 }),
+      invoiceTitle: str({ nullable: true, maxLength: SHORT_TEXT }),
+      printDate: str({ required: true, maxLength: 64 }),
+      parentName: str({ nullable: true, maxLength: SHORT_TEXT }),
+      studentName: str({ required: true, maxLength: SHORT_TEXT }),
+      studentId: num({ required: true, integer: true, min: 0 }),
+      className: str({ nullable: true, maxLength: SHORT_TEXT }),
+      academicYearTitle: str({ nullable: true, maxLength: SHORT_TEXT }),
+      currencyCode: str({ required: true, maxLength: 16 }),
+      rows: arr(scheduleRowSpec, 2_000, { required: true }),
+      totalPayable: str({ required: true, maxLength: 64 }),
+      totalPaid: str({ required: true, maxLength: 64 }),
+      cancellation: obj(
+        {
+          balanceBeforeCancellation: str({ required: true, maxLength: 64 }),
+          cancelledAmount: str({ required: true, maxLength: 64 }),
+        },
+        { nullable: true },
+      ),
+      balance: str({ required: true, maxLength: 64 }),
+    },
+    { required: true },
+  ),
+});
+
 export type ReportType =
   | 'evaluation'
   | 'incident'
   | 'invoice'
   | 'receipt'
   | 'payslip'
-  | 'installment';
+  | 'installment'
+  | 'installmentSchedule';
 
 export const REPORT_SCHEMAS: Readonly<Record<ReportType, ObjectSpec>> = {
   evaluation: evaluationReportSchema,
@@ -342,4 +394,5 @@ export const REPORT_SCHEMAS: Readonly<Record<ReportType, ObjectSpec>> = {
   receipt: receiptReportSchema,
   payslip: paySlipReportSchema,
   installment: installmentReportSchema,
+  installmentSchedule: installmentScheduleReportSchema,
 };

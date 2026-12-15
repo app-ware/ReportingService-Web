@@ -12,6 +12,7 @@ import { InvoiceReportsModule } from './modules/invoice-report/invoice-reports.m
 import { ReceiptReportsModule } from './modules/receipt-report/receipt-reports.module';
 import { PaySlipReportsModule } from './modules/payslip-report/payslip-reports.module';
 import { InstallmentReportsModule } from './modules/installment-report/installment-reports.module';
+import { InstallmentScheduleReportsModule } from './modules/installment-schedule-report/installment-schedule-reports.module';
 
 /**
  * This service renders assembled report payloads into PDFs. It holds no database
@@ -33,6 +34,7 @@ import { InstallmentReportsModule } from './modules/installment-report/installme
     ReceiptReportsModule,
     PaySlipReportsModule,
     InstallmentReportsModule,
+    InstallmentScheduleReportsModule,
   ],
   providers: [
     { provide: APP_INTERCEPTOR, useClass: TransformInterceptor },

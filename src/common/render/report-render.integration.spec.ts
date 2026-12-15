@@ -1,5 +1,6 @@
 import { deflateSync } from 'zlib';
 import {
+  BadRequestException,
   GatewayTimeoutException,
   ServiceUnavailableException,
 } from '@nestjs/common';
@@ -30,11 +31,13 @@ import { InvoiceReportsService } from 'src/modules/invoice-report/invoice-report
 import { ReceiptReportsService } from 'src/modules/receipt-report/receipt-reports.service';
 import { PaySlipReportsService } from 'src/modules/payslip-report/payslip-reports.service';
 import { InstallmentReportsService } from 'src/modules/installment-report/installment-reports.service';
+import { InstallmentScheduleReportsService } from 'src/modules/installment-schedule-report/installment-schedule-reports.service';
 import {
   FIXTURES,
   TINY_PNG,
   incidentFixture,
   installmentFixture,
+  installmentScheduleFixture,
   paySlipFixture,
   receiptFixture,
 } from 'src/common/report-contract/test-fixtures';
@@ -72,6 +75,7 @@ const TEMPLATE_PATHS: Record<ReportType, string> = {
   receipt: 'receipt-report/receipt-report.hbs',
   payslip: 'payslip-report/payslip-report.hbs',
   installment: 'installment-report/installment-report.hbs',
+  installmentSchedule: 'installment-schedule-report/installment-schedule-report.hbs',
 };
 
 /** Page objects in the PDF. Chromium writes them uncompressed, so a scan is enough. */
@@ -180,6 +184,7 @@ describe('Report rendering (integration, real Chromium)', () => {
         ReceiptReportsService,
         PaySlipReportsService,
         InstallmentReportsService,
+        InstallmentScheduleReportsService,
       ],
     }).compile();
 
@@ -200,6 +205,7 @@ describe('Report rendering (integration, real Chromium)', () => {
       receipt: moduleRef.get(ReceiptReportsService),
       payslip: moduleRef.get(PaySlipReportsService),
       installment: moduleRef.get(InstallmentReportsService),
+      installmentSchedule: moduleRef.get(InstallmentScheduleReportsService),
     };
   });
 
@@ -214,6 +220,7 @@ describe('Report rendering (integration, real Chromium)', () => {
     'receipt',
     'payslip',
     'installment',
+    'installmentSchedule',
   ];
 
   describe('every report renders a valid PDF in every locale', () => {
@@ -357,6 +364,7 @@ describe('Report rendering (integration, real Chromium)', () => {
       ],
       ['receipt A4 without images', () => receiptFixture('en')],
       ['installment', () => withBranding(installmentFixture('en'))],
+      ['installmentSchedule', () => withBranding(installmentScheduleFixture('en'))],
     ] as [string, () => unknown][])(
       'keeps a short %s on exactly one page',
       async (label, payload) => {
@@ -1016,6 +1024,94 @@ describe('Report rendering (integration, real Chromium)', () => {
       expect(markup).toContain('Sunshine Nursery');
       expect(markup).not.toContain('<img');
       expect(markup).not.toContain('Phone:');
+    });
+
+    describe('installment schedule', () => {
+      it('uses the banner layout when images are on: no center header, title or signature', async () => {
+        const markup = decodeEntities(await html('installmentSchedule', 'en'));
+        expect(markup).toContain('class="report-banner"');
+        expect(markup).toContain('class="report-footer-banner"');
+        expect(markup).not.toContain('class="center-header"');
+        expect(markup).not.toContain('Tuition Fees Installments Schedule');
+        expect(markup).not.toContain('class="signature"');
+        expect(markup).toContain('Invoice No:');
+        expect(markup).toContain('441');
+      });
+
+      it('uses the center header, title, print date and signature when images are off', async () => {
+        const fixture = installmentScheduleFixture('en', { settings: { useImages: false } });
+        const markup = decodeEntities(await html('installmentSchedule', 'en', fixture));
+        expect(markup).not.toContain('class="report-banner"');
+        expect(markup).not.toContain('class="report-footer-banner"');
+        expect(markup).toContain('class="center-header"');
+        expect(markup).toContain('Sunshine Nursery');
+        expect(markup).toContain('Tuition Fees Installments Schedule');
+        expect(markup).toContain('15/12/2026');
+        expect(markup).toContain('class="signature"');
+      });
+
+      it('prints the legacy columns and every payment row, leaving the amount empty on a second payment', async () => {
+        const markup = decodeEntities(await html('installmentSchedule', 'en'));
+        for (const label of ['Due Date', 'Amount', 'Payment Date', 'Paid Amount', 'Payment Type', 'Receipt No', 'Notes']) {
+          expect(markup).toContain('<th>' + label + '</th>');
+        }
+        expect(markup).toContain('Cheque');
+        expect(markup).toContain('301');
+        expect(markup).toMatch(/<td class="amount"><\/td>\s*<td class="center"><span class="amount">20\/12\/2026/);
+      });
+
+      it('greys and marks cancelled installments and shows the balance before and after cancellation', async () => {
+        const markup = decodeEntities(await html('installmentSchedule', 'en'));
+        expect(markup.match(/<tr class="cancelled">/g)).toHaveLength(1);
+        expect(markup).toContain('<span class="row-mark">Cancelled</span>');
+        expect(markup).toContain('Balance Before Cancellation:');
+        expect(markup).toContain('825.00');
+        expect(markup).toContain('Cancelled Installments:');
+        expect(markup).toContain('(413.00)');
+        expect(markup).toMatch(/Balance Amount:<\/td>\s*<td class="amount">412.00/);
+      });
+
+      it('keeps the legacy totals only when nothing is cancelled', async () => {
+        const fixture = installmentScheduleFixture('en', {
+          schedule: { cancellation: null, balance: '825.00' },
+        });
+        const markup = decodeEntities(await html('installmentSchedule', 'en', fixture));
+        expect(markup).toContain('Total Payable:');
+        expect(markup).toContain('Total Paid:');
+        expect(markup).toContain('Balance Amount:');
+        expect(markup).not.toContain('Balance Before Cancellation:');
+        expect(markup).not.toContain('Cancelled Installments:');
+      });
+
+      it.each([
+        ['ar', 'جدول أقساط الرسوم الدراسية', 'الرصيد قبل الإلغاء:'],
+        ['fr', 'Échéancier des frais de scolarité', 'Solde avant annulation :'],
+      ] as const)('prints %s labels', async (locale, title, beforeCancellation) => {
+        const fixture = installmentScheduleFixture(locale, { settings: { useImages: false } });
+        const markup = decodeEntities(await html('installmentSchedule', locale, fixture));
+        expect(markup).toContain(title);
+        expect(markup).toContain(beforeCancellation);
+      });
+
+      it('prints A4 portrait and repeats the column headers over a long schedule', async () => {
+        const rows = Array.from({ length: 60 }, (_, i) => ({
+          dueDate: '15/01/2027', amount: '100.00', paymentDate: null, paidAmount: '0.00',
+          paymentType: null, receiptNumber: null, notes: 'row ' + i, status: 'pending',
+        }));
+        const buffer = await services.installmentSchedule.createPdfFromData(
+          installmentScheduleFixture('en', { schedule: { rows } }),
+        );
+        const [width, height] = mediaBox(buffer);
+        expect(height).toBeGreaterThan(width);
+        expect(pageCount(buffer)).toBeGreaterThan(1);
+      });
+
+      it('rejects an unknown row status at the boundary', () => {
+        const fixture = installmentScheduleFixture('en');
+        const rows = [{ ...fixture.schedule.rows[0], status: 'refunded' }];
+        expect(() => validator.validate('installmentSchedule', installmentScheduleFixture('en', { schedule: { rows } })))
+          .toThrow(BadRequestException);
+      });
     });
 
     it('prints French labels', async () => {
