@@ -40,6 +40,10 @@ export class ReportTemplateService implements OnModuleInit {
       args.slice(0, -1).every(Boolean),
     );
     this.handlebars.registerHelper('add', (a: number, b: number) => Number(a) + Number(b));
+    /** Joins its arguments into one string, e.g. a prefixed label key built from a value. */
+    this.handlebars.registerHelper('concat', (...args: unknown[]) =>
+      args.slice(0, -1).map((part) => String(part ?? '')).join(''),
+    );
 
     /**
      * First non-empty string. Used so a center-configured label from the payload wins,

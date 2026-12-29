@@ -41,7 +41,19 @@ export interface InstallmentScheduleReportTemplateData {
       paymentType: string | null;
       receiptNumber: string | null;
       notes: string | null;
-      status: 'paid' | 'pending' | 'cancelled';
+      status: 'paid' | 'pending' | 'cancelled' | 'refunded' | 'partlyRefunded';
+      /**
+       * Active refunds of this installment, printed under the row. Only when it has refunds;
+       * Nursery puts them on the installment's last payment row.
+       */
+      refunds?: Array<{
+        /** dd/MM/yyyy */
+        refundDate: string;
+        /** Pre-formatted, positive; printed in brackets. */
+        amount: string;
+        paymentType: string | null;
+        reason: string | null;
+      }> | null;
     }>;
     totalPayable: string;
     totalPaid: string;
@@ -52,7 +64,13 @@ export interface InstallmentScheduleReportTemplateData {
       /** The unpaid part of the cancelled installments. */
       cancelledAmount: string;
     } | null;
-    /** What is still owed. */
+    /** What is still owed. A refund never changes it. */
     balance: string;
+    /** Only when the invoice has active refunds; printed after the balance. */
+    refund?: {
+      totalRefunded: string;
+      /** totalPaid - totalRefunded */
+      netPaid: string;
+    } | null;
   };
 }
