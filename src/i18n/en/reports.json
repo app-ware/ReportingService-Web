@@ -100,7 +100,10 @@
     "status": "Status :",
     "statusPaid": "Paid",
     "statusPending": "Pending",
-    "statusCancelled": "Cancelled"
+    "statusCancelled": "Cancelled",
+    "statusRefunded": "Refunded",
+    "statusPartlyRefunded": "Partly refunded",
+    "refundedAmount": "Refunded :"
   },
   "installmentSchedule": {
     "documentTitle": "Installments Schedule",
@@ -127,6 +130,15 @@
     "balanceBeforeCancellation": "Balance Before Cancellation:",
     "cancelledInstallments": "Cancelled Installments:",
     "balance": "Balance Amount:",
-    "signature": "Signature"
+    "signature": "Signature",
+    "refunded": "Refunded",
+    "partlyRefunded": "Partly refunded",
+    "refund": "Refund",
+    "totalRefunded": "Total Refunded:",
+    "netPaid": "Net Paid:",
+    "refundReason:Student withdrew": "Student withdrew",
+    "refundReason:Overpayment": "Overpayment",
+    "refundReason:Duplicate payment": "Duplicate payment",
+    "refundReason:Fee changed or discount": "Fee changed or discount"
   }
 }

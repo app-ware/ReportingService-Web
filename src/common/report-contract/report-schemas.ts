@@ -14,6 +14,9 @@ const SHORT_TEXT = 512;
 /** Free-text a nurse or teacher typed. */
 const LONG_TEXT = 8_000;
 
+/** An installment's state on the slip and the schedule; the refund values come with refunds. */
+const INSTALLMENT_STATUSES = ['paid', 'pending', 'cancelled', 'refunded', 'partlyRefunded'];
+
 const centerFields = {
   name: str({ required: true, maxLength: SHORT_TEXT }),
   address: str({ nullable: true, maxLength: SHORT_TEXT }),
@@ -319,7 +322,9 @@ export const installmentReportSchema: ObjectSpec = obj({
       amount: str({ required: true, maxLength: 64 }),
       currencyCode: str({ required: true, maxLength: 16 }),
       amountInWords: str({ required: true, maxLength: 1_000 }),
-      status: str({ required: true, enum: ['paid', 'pending', 'cancelled'] }),
+      status: str({ required: true, enum: INSTALLMENT_STATUSES }),
+      /** Only when the paid installment has active refunds; absent keeps the legacy slip. */
+      refundedAmount: str({ nullable: true, maxLength: 64 }),
       number: num({ required: true, integer: true, min: 1 }),
       count: num({ required: true, integer: true, min: 1 }),
     },
@@ -334,8 +339,19 @@ export const installmentReportSchema: ObjectSpec = obj({
 /**
  * Legacy `InstallmentsReport.rpt` / `InstallmentsReportCustomized.rpt`: one row per payment of
  * each installment (an unpaid installment is one row), then the totals. Nursery computes every
- * amount; `cancellation` is present only when the invoice has cancelled installments.
+ * amount; `cancellation` is present only when the invoice has cancelled installments, and
+ * `refund` and a row's `refunds` only when the invoice has active refunds (Child_Refunds). A
+ * payload without them renders exactly as before.
  */
+const scheduleRefundSpec = obj({
+  /** dd/MM/yyyy */
+  refundDate: str({ required: true, maxLength: 64 }),
+  /** Pre-formatted, positive; the template prints it in brackets. */
+  amount: str({ required: true, maxLength: 64 }),
+  paymentType: str({ nullable: true, maxLength: SHORT_TEXT }),
+  reason: str({ nullable: true, maxLength: LONG_TEXT }),
+});
+
 const scheduleRowSpec = obj({
   dueDate: str({ required: true, maxLength: 64 }),
   /** Null on the second and later payment rows of the same installment. */
@@ -345,7 +361,9 @@ const scheduleRowSpec = obj({
   paymentType: str({ nullable: true, maxLength: SHORT_TEXT }),
   receiptNumber: str({ nullable: true, maxLength: 64 }),
   notes: str({ nullable: true, maxLength: LONG_TEXT }),
-  status: str({ required: true, enum: ['paid', 'pending', 'cancelled'] }),
+  status: str({ required: true, enum: INSTALLMENT_STATUSES }),
+  /** Printed under this row; Nursery puts them on the installment's last payment row. */
+  refunds: arr(scheduleRefundSpec, 50, { nullable: true }),
 });
 
 export const installmentScheduleReportSchema: ObjectSpec = obj({
@@ -373,6 +391,14 @@ export const installmentScheduleReportSchema: ObjectSpec = obj({
         { nullable: true },
       ),
       balance: str({ required: true, maxLength: 64 }),
+      /** Printed after the balance. A refund never changes what is owed. */
+      refund: obj(
+        {
+          totalRefunded: str({ required: true, maxLength: 64 }),
+          netPaid: str({ required: true, maxLength: 64 }),
+        },
+        { nullable: true },
+      ),
     },
     { required: true },
   ),

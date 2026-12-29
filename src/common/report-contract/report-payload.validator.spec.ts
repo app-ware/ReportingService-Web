@@ -244,7 +244,7 @@ describe('ReportPayloadValidator', () => {
       expect(() => validator.validate('receipt', receiptPayload({ reportSize }))).toThrow(BadRequestException);
     });
 
-    it.each(['paid', 'pending', 'cancelled'])('accepts installment status %p', (status) => {
+    it.each(['paid', 'pending', 'cancelled', 'refunded', 'partlyRefunded'])('accepts installment status %p', (status) => {
       const validated = validator.validate<Record<string, any>>('installment', installmentFixture('en', { installment: { status } }));
       expect(validated.data.installment.status).toBe(status);
     });

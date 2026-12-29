@@ -100,7 +100,10 @@
     "status": "Statut :",
     "statusPaid": "Payé",
     "statusPending": "En attente",
-    "statusCancelled": "Annulé"
+    "statusCancelled": "Annulé",
+    "statusRefunded": "Remboursé",
+    "statusPartlyRefunded": "Partiellement remboursé",
+    "refundedAmount": "Remboursé :"
   },
   "installmentSchedule": {
     "documentTitle": "Échéancier",
@@ -127,6 +130,15 @@
     "balanceBeforeCancellation": "Solde avant annulation :",
     "cancelledInstallments": "Échéances annulées :",
     "balance": "Solde restant :",
-    "signature": "Signature"
+    "signature": "Signature",
+    "refunded": "Remboursé",
+    "partlyRefunded": "Partiellement remboursé",
+    "refund": "Remboursement",
+    "totalRefunded": "Total remboursé :",
+    "netPaid": "Net payé :",
+    "refundReason:Student withdrew": "Retrait de l’élève",
+    "refundReason:Overpayment": "Trop-perçu",
+    "refundReason:Duplicate payment": "Paiement en double",
+    "refundReason:Fee changed or discount": "Modification des frais ou remise"
   }
 }
