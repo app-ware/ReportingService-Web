@@ -100,7 +100,10 @@
     "status": "الحالة:",
     "statusPaid": "مدفوع",
     "statusPending": "قيد الانتظار",
-    "statusCancelled": "ملغى"
+    "statusCancelled": "ملغى",
+    "statusRefunded": "مسترد",
+    "statusPartlyRefunded": "مسترد جزئيًا",
+    "refundedAmount": "المبلغ المسترد:"
   },
   "installmentSchedule": {
     "documentTitle": "جدول الأقساط",
@@ -127,6 +130,11 @@
     "balanceBeforeCancellation": "الرصيد قبل الإلغاء:",
     "cancelledInstallments": "الأقساط الملغاة:",
     "balance": "الرصيد المتبقي:",
-    "signature": "التوقيع"
+    "signature": "التوقيع",
+    "refunded": "مسترد",
+    "partlyRefunded": "مسترد جزئيًا",
+    "refund": "استرداد",
+    "totalRefunded": "إجمالي المسترد:",
+    "netPaid": "صافي المدفوع:"
   }
 }

@@ -1108,9 +1108,98 @@ describe('Report rendering (integration, real Chromium)', () => {
 
       it('rejects an unknown row status at the boundary', () => {
         const fixture = installmentScheduleFixture('en');
-        const rows = [{ ...fixture.schedule.rows[0], status: 'refunded' }];
+        const rows = [{ ...fixture.schedule.rows[0], status: 'deleted' }];
         expect(() => validator.validate('installmentSchedule', installmentScheduleFixture('en', { schedule: { rows } })))
           .toThrow(BadRequestException);
+      });
+
+      describe('refunds', () => {
+        /** Invoice 441's shape: the paid installment refunded in full, the unpaid ones cancelled. */
+        function refundedFixture(locale: ReportLocale = 'en', useImages = true) {
+          const paidRow = {
+            dueDate: '15/12/2026', amount: '275.00', paymentDate: '15/12/2026', paidAmount: '275.00',
+            paymentType: 'Cash', receiptNumber: '296', notes: null, status: 'refunded',
+            refunds: [{ refundDate: '20/12/2026', amount: '275.00', paymentType: 'Cash', reason: 'Family moved' }],
+          };
+          const cancelledRow = {
+            dueDate: '15/01/2027', amount: '412.00', paymentDate: null, paidAmount: '0.00',
+            paymentType: null, receiptNumber: null, notes: null, status: 'cancelled',
+          };
+          return installmentScheduleFixture(locale, {
+            settings: { useImages },
+            schedule: {
+              rows: [paidRow, cancelledRow, { ...cancelledRow, dueDate: '15/02/2027', amount: '413.00' }],
+              totalPayable: '1,100.00',
+              totalPaid: '275.00',
+              cancellation: { balanceBeforeCancellation: '825.00', cancelledAmount: '825.00' },
+              balance: '0.00',
+              refund: { totalRefunded: '275.00', netPaid: '0.00' },
+            },
+          });
+        }
+
+        it('prints nothing about refunds when the payload has none', async () => {
+          const markup = decodeEntities(await html('installmentSchedule', 'en'));
+          expect(markup).not.toContain('<tr class="refund">');
+          expect(markup).not.toContain('Total Refunded:');
+          expect(markup).not.toContain('Net Paid:');
+        });
+
+        it('prints the refund under its payment, marks the row, and keeps the balance', async () => {
+          const markup = decodeEntities(await html('installmentSchedule', 'en', refundedFixture()));
+          expect(markup).toContain('<span class="row-mark">Refunded</span>');
+          expect(markup.match(/<tr class="refund">/g)).toHaveLength(1);
+          expect(markup).toMatch(/<tr class="refund">[\s\S]*?20\/12\/2026[\s\S]*?\(275.00\)[\s\S]*?Cash[\s\S]*?Refund<\/span> - Family moved/);
+          expect(markup).toMatch(/Balance Amount:<\/td>\s*<td class="amount">0.00/);
+          expect(markup).toMatch(/Total Refunded:<\/td>\s*<td class="amount">\(275.00\)/);
+          expect(markup).toMatch(/Net Paid:<\/td>\s*<td class="amount">0.00/);
+        });
+
+        it('marks a partly refunded installment', async () => {
+          const fixture = refundedFixture();
+          fixture.schedule.rows[0].status = 'partlyRefunded';
+          const markup = decodeEntities(await html('installmentSchedule', 'en', fixture));
+          expect(markup).toContain('<span class="row-mark">Partly refunded</span>');
+        });
+
+        it.each([
+          ['ar', 'إجمالي المسترد:', 'صافي المدفوع:'],
+          ['fr', 'Total remboursé :', 'Net payé :'],
+        ] as const)('prints %s refund labels', async (locale, totalRefunded, netPaid) => {
+          const markup = decodeEntities(await html('installmentSchedule', locale, refundedFixture(locale, false)));
+          expect(markup).toContain(totalRefunded);
+          expect(markup).toContain(netPaid);
+        });
+
+        it('renders a refunded schedule to a PDF in both layouts', async () => {
+          for (const useImages of [true, false]) {
+            const buffer = await services.installmentSchedule.createPdfFromData(refundedFixture('en', useImages));
+            expect(buffer.subarray(0, 4).toString()).toBe('%PDF');
+          }
+        });
+
+        it('rejects a refund line without an amount', () => {
+          const fixture = refundedFixture() as Record<string, any>;
+          delete fixture.schedule.rows[0].refunds[0].amount;
+          expect(() => validator.validate('installmentSchedule', fixture)).toThrow(BadRequestException);
+        });
+      });
+    });
+
+    describe('installment slip refunds', () => {
+      it('prints no refund line when the payload has none', async () => {
+        const markup = decodeEntities(await html('installment', 'en', installmentFixture('en', { installment: { status: 'paid' } })));
+        expect(markup).not.toContain('class="field refunded"');
+      });
+
+      it.each([
+        ['refunded', 'Refunded'],
+        ['partlyRefunded', 'Partly refunded'],
+      ] as const)('prints the %s status and the refunded amount', async (status, label) => {
+        const fixture = installmentFixture('en', { installment: { status, refundedAmount: '1,000.00' } });
+        const markup = decodeEntities(await html('installment', 'en', fixture));
+        expect(markup).toMatch(new RegExp('Status :</strong>\\s*<span>' + label + '</span>'));
+        expect(markup).toMatch(/class="field refunded">\s*<strong>Refunded :<\/strong>\s*<span class="amount">\(1,000.00\) <strong>USD/);
       });
     });
 

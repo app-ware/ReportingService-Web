@@ -82,8 +82,14 @@
         </div>
         <div class="field">
             <strong>{{labels.report.status}}</strong>
-            <span>{{#if (eq installment.status 'paid')}}{{labels.report.statusPaid}}{{else if (eq installment.status 'cancelled')}}{{labels.report.statusCancelled}}{{else}}{{labels.report.statusPending}}{{/if}}</span>
+            <span>{{#if (eq installment.status 'paid')}}{{labels.report.statusPaid}}{{else if (eq installment.status 'cancelled')}}{{labels.report.statusCancelled}}{{else if (eq installment.status 'refunded')}}{{labels.report.statusRefunded}}{{else if (eq installment.status 'partlyRefunded')}}{{labels.report.statusPartlyRefunded}}{{else}}{{labels.report.statusPending}}{{/if}}</span>
         </div>
+        {{#if installment.refundedAmount}}
+        <div class="field refunded">
+            <strong>{{labels.report.refundedAmount}}</strong>
+            <span class="amount">({{installment.refundedAmount}}) <strong>{{installment.currencyCode}}</strong></span>
+        </div>
+        {{/if}}
     </div>
 
     <p class="amount-words"><strong>{{installment.amountInWords}}</strong></p>

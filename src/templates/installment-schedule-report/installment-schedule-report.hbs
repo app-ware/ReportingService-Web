@@ -127,6 +127,15 @@
             font-weight: bold;
         }
 
+        /* A refund line sits under its installment's payment, in italics. */
+        table.schedule-table tr.refund td {
+            font-style: italic;
+        }
+
+        table.schedule-table .row-mark {
+            font-weight: bold;
+        }
+
         .totals {
             margin: 12px 0 0 auto;
             border-collapse: collapse;
@@ -237,8 +246,20 @@
                 <td class="amount">{{this.paidAmount}}</td>
                 <td class="center">{{this.paymentType}}</td>
                 <td class="center">{{this.receiptNumber}}</td>
-                <td>{{#if (eq this.status 'cancelled')}}<span class="row-mark">{{@root.labels.report.cancelled}}</span>{{#if this.notes}} - {{/if}}{{/if}}{{this.notes}}</td>
+                <td>{{#if (eq this.status 'cancelled')}}<span class="row-mark">{{@root.labels.report.cancelled}}</span>{{#if this.notes}} - {{/if}}{{else if (eq this.status 'refunded')}}<span class="row-mark">{{@root.labels.report.refunded}}</span>{{#if this.notes}} - {{/if}}{{else if (eq this.status 'partlyRefunded')}}<span class="row-mark">{{@root.labels.report.partlyRefunded}}</span>{{#if this.notes}} - {{/if}}{{/if}}{{this.notes}}</td>
             </tr>
+            {{#each this.refunds}}
+            {{! A refund line: its date and bracketed amount in the payment columns, the reason in Notes. }}
+            <tr class="refund">
+                <td></td>
+                <td></td>
+                <td class="center"><span class="amount">{{this.refundDate}}</span></td>
+                <td class="amount">({{this.amount}})</td>
+                <td class="center">{{this.paymentType}}</td>
+                <td></td>
+                <td><span class="row-mark">{{@root.labels.report.refund}}</span>{{#if this.reason}} - {{this.reason}}{{/if}}</td>
+            </tr>
+            {{/each}}
             {{/each}}
         </tbody>
     </table>
@@ -266,6 +287,16 @@
             <td class="label-cell">{{labels.report.balance}}</td>
             <td class="amount">{{schedule.balance}}</td>
         </tr>
+        {{#if schedule.refund}}
+        <tr>
+            <td class="label-cell">{{labels.report.totalRefunded}}</td>
+            <td class="amount">({{schedule.refund.totalRefunded}})</td>
+        </tr>
+        <tr>
+            <td class="label-cell">{{labels.report.netPaid}}</td>
+            <td class="amount">{{schedule.refund.netPaid}}</td>
+        </tr>
+        {{/if}}
     </table>
 
     <div class="page-fill-spacer"></div>

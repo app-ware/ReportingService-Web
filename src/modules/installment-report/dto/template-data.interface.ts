@@ -27,7 +27,9 @@ export interface InstallmentReportTemplateData {
     amount: string;
     currencyCode: string;
     amountInWords: string;
-    status: 'paid' | 'pending' | 'cancelled';
+    status: 'paid' | 'pending' | 'cancelled' | 'refunded' | 'partlyRefunded';
+    /** Pre-formatted total of the active refunds; only when the installment has refunds. */
+    refundedAmount?: string | null;
     /** 1-based position among the invoice's non-deleted installments, by id. */
     number: number;
     count: number;
