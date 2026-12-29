@@ -1171,6 +1171,22 @@ describe('Report rendering (integration, real Chromium)', () => {
           expect(markup).toContain(netPaid);
         });
 
+        it.each([
+          ['ar', 'Student withdrew', 'انسحاب الطالب'],
+          ['fr', 'Overpayment', 'Trop-perçu'],
+          ['en', 'Duplicate payment', 'Duplicate payment'],
+        ] as const)('translates the preset reason into %s', async (locale, stored, printed) => {
+          const fixture = refundedFixture(locale) as Record<string, any>;
+          fixture.schedule.rows[0].refunds[0].reason = stored;
+          const markup = decodeEntities(await html('installmentSchedule', locale, fixture));
+          expect(markup).toContain('</span> - ' + printed + '</td>');
+        });
+
+        it('prints a typed reason as typed in every language', async () => {
+          const markup = decodeEntities(await html('installmentSchedule', 'ar', refundedFixture('ar')));
+          expect(markup).toContain('</span> - Family moved</td>');
+        });
+
         it('renders a refunded schedule to a PDF in both layouts', async () => {
           for (const useImages of [true, false]) {
             const buffer = await services.installmentSchedule.createPdfFromData(refundedFixture('en', useImages));

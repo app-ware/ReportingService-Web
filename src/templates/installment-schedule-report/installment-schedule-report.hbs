@@ -249,7 +249,8 @@
                 <td>{{#if (eq this.status 'cancelled')}}<span class="row-mark">{{@root.labels.report.cancelled}}</span>{{#if this.notes}} - {{/if}}{{else if (eq this.status 'refunded')}}<span class="row-mark">{{@root.labels.report.refunded}}</span>{{#if this.notes}} - {{/if}}{{else if (eq this.status 'partlyRefunded')}}<span class="row-mark">{{@root.labels.report.partlyRefunded}}</span>{{#if this.notes}} - {{/if}}{{/if}}{{this.notes}}</td>
             </tr>
             {{#each this.refunds}}
-            {{! A refund line: its date and bracketed amount in the payment columns, the reason in Notes. }}
+            {{! A refund line: its date and bracketed amount in the payment columns, the reason in Notes.
+                The frontend saves a preset reason as fixed English text; it is translated here, typed text prints as typed. }}
             <tr class="refund">
                 <td></td>
                 <td></td>
@@ -257,7 +258,7 @@
                 <td class="amount">({{this.amount}})</td>
                 <td class="center">{{this.paymentType}}</td>
                 <td></td>
-                <td><span class="row-mark">{{@root.labels.report.refund}}</span>{{#if this.reason}} - {{this.reason}}{{/if}}</td>
+                <td><span class="row-mark">{{@root.labels.report.refund}}</span>{{#if this.reason}} - {{label (lookup @root.labels.report (concat 'refundReason:' this.reason)) this.reason}}{{/if}}</td>
             </tr>
             {{/each}}
             {{/each}}

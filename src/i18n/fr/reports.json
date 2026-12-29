@@ -135,6 +135,10 @@
     "partlyRefunded": "Partiellement remboursé",
     "refund": "Remboursement",
     "totalRefunded": "Total remboursé :",
-    "netPaid": "Net payé :"
+    "netPaid": "Net payé :",
+    "refundReason:Student withdrew": "Retrait de l’élève",
+    "refundReason:Overpayment": "Trop-perçu",
+    "refundReason:Duplicate payment": "Paiement en double",
+    "refundReason:Fee changed or discount": "Modification des frais ou remise"
   }
 }

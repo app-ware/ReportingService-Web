@@ -135,6 +135,10 @@
     "partlyRefunded": "Partly refunded",
     "refund": "Refund",
     "totalRefunded": "Total Refunded:",
-    "netPaid": "Net Paid:"
+    "netPaid": "Net Paid:",
+    "refundReason:Student withdrew": "Student withdrew",
+    "refundReason:Overpayment": "Overpayment",
+    "refundReason:Duplicate payment": "Duplicate payment",
+    "refundReason:Fee changed or discount": "Fee changed or discount"
   }
 }

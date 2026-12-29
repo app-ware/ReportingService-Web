@@ -135,6 +135,10 @@
     "partlyRefunded": "مسترد جزئيًا",
     "refund": "استرداد",
     "totalRefunded": "إجمالي المسترد:",
-    "netPaid": "صافي المدفوع:"
+    "netPaid": "صافي المدفوع:",
+    "refundReason:Student withdrew": "انسحاب الطالب",
+    "refundReason:Overpayment": "دفع زائد",
+    "refundReason:Duplicate payment": "دفع مكرر",
+    "refundReason:Fee changed or discount": "تغيير الرسوم أو خصم"
   }
 }
